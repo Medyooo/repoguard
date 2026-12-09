@@ -56,4 +56,20 @@ export class ScansRepository {
       .set({ status: 'failed', errorMessage: message, finishedAt: new Date() })
       .where(eq(scans.id, id));
   }
+
+  async claim(id: string): Promise<boolean> {
+    const rows = await this.db
+      .update(scans)
+      .set({ status: 'running', startedAt: new Date() })
+      .where(and(eq(scans.id, id), eq(scans.status, 'queued')))
+      .returning({ id: scans.id });
+    return rows.length > 0;
+  }
+
+  async markCompleted(id: string): Promise<void> {
+    await this.db
+      .update(scans)
+      .set({ status: 'completed', finishedAt: new Date() })
+      .where(eq(scans.id, id));
+  }
 }
