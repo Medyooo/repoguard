@@ -30,7 +30,7 @@
     "@nestjs/platform-express": "^12.3.2",
     "@nestjs/terminus": "^12.1.0",
     "@repoguard/shared": "workspace:*",
-    "bullmq": "^6.7.6",
+    "bullmq": "^6.7.14",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.0.0",
     "nestjs-zod": "^5.6.0",
