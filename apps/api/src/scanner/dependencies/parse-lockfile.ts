@@ -9,7 +9,7 @@ export interface Dependency {
 
 export class LockfileError extends Error {}
 
-const MAX_LOCKFILE_BYTES = 20 * 1024 * 1024;
+export const MAX_LOCKFILE_BYTES = 20 * 1024 * 1024;
 const NODE_MODULES = 'node_modules/';
 const SEMVER = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/;
 
