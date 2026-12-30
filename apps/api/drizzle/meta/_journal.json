@@ -8,6 +8,13 @@
       "when": 1793545981526,
       "tag": "0000_green_hardball",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798642691648,
+      "tag": "0001_faithful_venus",
+      "breakpoints": true
     }
   ]
 }

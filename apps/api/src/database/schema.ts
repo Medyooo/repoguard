@@ -26,6 +26,7 @@ export const severity = pgEnum('severity', [
   'medium',
   'low',
   'info',
+  'unknown',
 ]);
 
 export const scans = pgTable(
