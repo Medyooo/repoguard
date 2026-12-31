@@ -65,6 +65,7 @@ export const dependencyFindings = pgTable(
     severity: severity('severity').notNull(),
     summary: text('summary'),
     fixedVersion: text('fixed_version'),
+    isDev: boolean('is_dev').notNull().default(false),
     isDirect: boolean('is_direct').notNull(),
   },
   (t) => [index('dependency_findings_scan_id_idx').on(t.scanId)],

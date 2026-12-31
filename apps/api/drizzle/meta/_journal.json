@@ -15,6 +15,13 @@
       "when": 1798642691648,
       "tag": "0001_faithful_venus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798723436875,
+      "tag": "0002_mysterious_mordo",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "dependency_findings" ADD COLUMN "is_dev" boolean DEFAULT false NOT NULL;
