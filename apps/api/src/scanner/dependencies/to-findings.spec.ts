@@ -7,6 +7,7 @@ const dependency: Dependency = {
   name: 'lodash',
   version: '4.17.20',
   dev: false,
+  direct: true,
 };
 
 const vulnerability = (
@@ -27,16 +28,17 @@ const entry = (
 ): DependencyVulnerabilities => ({ dependency: dep, vulnerabilities });
 
 describe('toFindings', () => {
-  it('convertit une faille en finding', () => {
+  it('convertit une faille en finding aligné sur la table dependency_findings', () => {
     expect(toFindings([entry([vulnerability()])])).toEqual([
       {
-        kind: 'dependency',
+        packageName: 'lodash',
+        version: '4.17.20',
+        vulnId: 'GHSA-aaaa',
         severity: 'high',
-        title: 'lodash@4.17.20 : Command injection',
-        file: 'package-lock.json',
-        fix: 'Mettre à jour vers 4.17.21',
-        url: 'https://osv.dev/vulnerability/GHSA-aaaa',
-        dev: false,
+        summary: 'Command injection',
+        fixedVersion: '4.17.21',
+        isDirect: true,
+        isDev: false,
       },
     ]);
   });
@@ -50,26 +52,26 @@ describe('toFindings', () => {
     expect(result).toHaveLength(3);
   });
 
-  it('liste toutes les versions corrigées', () => {
+  it('joint toutes les versions corrigées avec une virgule', () => {
     const [finding] = toFindings([
       entry([vulnerability({ fixedVersions: ['4.17.21', '5.0.1'] })]),
     ]);
 
-    expect(finding?.fix).toBe('Mettre à jour vers 4.17.21 ou 5.0.1');
+    expect(finding?.fixedVersion).toBe('4.17.21, 5.0.1');
   });
 
-  it('n’invente pas de correctif quand aucune version corrigée n’est connue', () => {
+  it('met fixedVersion à null quand aucune version corrigée n’est connue', () => {
     const [finding] = toFindings([
       entry([vulnerability({ fixedVersions: [] })]),
     ]);
 
-    expect(finding).not.toHaveProperty('fix');
+    expect(finding?.fixedVersion).toBeNull();
   });
 
-  it('utilise l’identifiant quand il n’y a pas de résumé', () => {
+  it('utilise l’identifiant comme résumé quand il n’y a pas de résumé', () => {
     const [finding] = toFindings([entry([vulnerability({ summary: '' })])]);
 
-    expect(finding?.title).toBe('lodash@4.17.20 : GHSA-aaaa');
+    expect(finding?.summary).toBe('GHSA-aaaa');
   });
 
   it('conserve la gravité inconnue telle quelle', () => {
@@ -80,12 +82,13 @@ describe('toFindings', () => {
     expect(finding?.severity).toBe('unknown');
   });
 
-  it('transmet le drapeau dev', () => {
+  it('transmet isDev et isDirect depuis la dépendance', () => {
     const [finding] = toFindings([
-      entry([vulnerability()], { ...dependency, dev: true }),
+      entry([vulnerability()], { ...dependency, dev: true, direct: false }),
     ]);
 
-    expect(finding?.dev).toBe(true);
+    expect(finding?.isDev).toBe(true);
+    expect(finding?.isDirect).toBe(false);
   });
 
   it('renvoie une liste vide sans résultat', () => {

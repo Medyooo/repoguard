@@ -8,7 +8,11 @@ import type { DependencyVulnerabilities } from './osv/osv.types';
 const lockfile = JSON.stringify({
   lockfileVersion: 3,
   packages: {
-    '': { name: 'demo' },
+    '': {
+      name: 'demo',
+      dependencies: { lodash: '^4.17.20' },
+      devDependencies: { jest: '^30.0.0' },
+    },
     'node_modules/lodash': { version: '4.17.20' },
     'node_modules/jest': { version: '30.0.0', dev: true },
   },
@@ -40,6 +44,7 @@ describe('DependencyScanner', () => {
           name: 'lodash',
           version: '4.17.20',
           dev: false,
+          direct: true,
         },
         vulnerabilities: [
           {
@@ -57,16 +62,29 @@ describe('DependencyScanner', () => {
     const result = await scanner.scan(dir);
 
     expect(findVulnerabilities).toHaveBeenCalledWith([
-      { ecosystem: 'npm', name: 'lodash', version: '4.17.20', dev: false },
-      { ecosystem: 'npm', name: 'jest', version: '30.0.0', dev: true },
+      {
+        ecosystem: 'npm',
+        name: 'lodash',
+        version: '4.17.20',
+        dev: false,
+        direct: true,
+      },
+      {
+        ecosystem: 'npm',
+        name: 'jest',
+        version: '30.0.0',
+        dev: true,
+        direct: true,
+      },
     ]);
     expect(result.warnings).toEqual([]);
     expect(result.findings).toEqual([
       expect.objectContaining({
-        kind: 'dependency',
+        packageName: 'lodash',
+        vulnId: 'GHSA-aaaa',
         severity: 'high',
-        title: 'lodash@4.17.20 : Command injection',
-        fix: 'Mettre à jour vers 4.17.21',
+        fixedVersion: '4.17.21',
+        isDirect: true,
       }),
     ]);
   });

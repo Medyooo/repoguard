@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { Finding } from '../finding';
 import { OsvClient } from './osv/osv.client';
 import { LockfileError, parsePackageLock } from './parse-lockfile';
 import { readPackageLock } from './read-lockfile';
 import { toFindings } from './to-findings';
+import { DependencyFinding } from '../finding';
 
 export interface DependencyScanResult {
-  findings: Finding[];
+  findings: DependencyFinding[];
   /** Ce qui n'a pas pu être analysé : à afficher, sinon "0 faille" serait trompeur */
   warnings: string[];
 }

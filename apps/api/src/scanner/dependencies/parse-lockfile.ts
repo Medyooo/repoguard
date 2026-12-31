@@ -5,6 +5,7 @@ export interface Dependency {
   name: string;
   version: string;
   dev: boolean;
+  direct: boolean;
 }
 
 export class LockfileError extends Error {}
@@ -13,10 +14,15 @@ export const MAX_LOCKFILE_BYTES = 20 * 1024 * 1024;
 const NODE_MODULES = 'node_modules/';
 const SEMVER = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/;
 
+const dependencyMapSchema = z.record(z.string(), z.string());
+
 const packageSchema = z.object({
   version: z.string().optional(),
   dev: z.boolean().optional(),
   link: z.boolean().optional(),
+  dependencies: dependencyMapSchema.optional(),
+  devDependencies: dependencyMapSchema.optional(),
+  optionalDependencies: dependencyMapSchema.optional(),
 });
 
 const lockfileSchema = z.object({
@@ -57,6 +63,16 @@ export function parsePackageLock(content: string): Dependency[] {
     );
   }
 
+  const root = packages[''];
+  const directNames = new Set<string>();
+
+  for (const group of [root?.dependencies, root?.devDependencies, root?.optionalDependencies] ) {
+    for (const name of Object.keys(group || {})) {
+        directNames.add(name);
+    }
+  }
+
+
   const found = new Map<string, Dependency>();
 
   for (const [path, pkg] of Object.entries(packages)) {
@@ -67,10 +83,16 @@ export function parsePackageLock(content: string): Dependency[] {
     const key = `${name}@${pkg.version}`;
     const dev = pkg.dev === true;
     const existing = found.get(key);
+    const direct =
+      directNames.has(name) &&
+      path.startsWith(NODE_MODULES) &&
+      !path.slice(NODE_MODULES.length).includes(NODE_MODULES);
+
     if (existing) {
       existing.dev = existing.dev && dev; // utilisée en prod quelque part -> pas "dev"
+      existing.direct = existing.direct || direct;
     } else {
-      found.set(key, { ecosystem: 'npm', name, version: pkg.version, dev });
+      found.set(key, { ecosystem: 'npm', name, version: pkg.version, dev, direct });
     }
   }
 

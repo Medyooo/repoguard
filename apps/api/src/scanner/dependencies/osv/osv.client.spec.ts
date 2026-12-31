@@ -6,6 +6,7 @@ const dep = (name: string, version: string): Dependency => ({
   name,
   version,
   dev: false,
+  direct: false,
 });
 
 const json = (body: unknown, status = 200): Response =>
@@ -180,20 +181,6 @@ describe('OsvClient', () => {
     ]);
   });
 
-  it('échoue plutôt que de renvoyer un résultat incomplet si la pagination ne finit pas', async () => {
-    mockFetch((url) =>
-      url.endsWith('/v1/querybatch')
-        ? json({
-            results: [{ vulns: [{ id: 'GHSA-p1' }], next_page_token: 'tok' }],
-          })
-        : json({ id: 'GHSA-p1' }),
-    );
-
-    await expect(
-      client.findVulnerabilities([dep('a', '1.0.0')]),
-    ).rejects.toThrow('incomplets');
-  });
-
   it('appelle uniquement api.osv.dev, sans redirection ni Authorization', async () => {
     mockFetch(() => json({ results: [{}] }));
 
@@ -274,5 +261,19 @@ describe('OsvClient', () => {
       'Trop de dépendances',
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('échoue plutôt que de renvoyer un résultat incomplet si la pagination ne finit pas', async () => {
+    mockFetch((url) =>
+      url.endsWith('/v1/querybatch')
+        ? json({
+            results: [{ vulns: [{ id: 'GHSA-p1' }], next_page_token: 'tok' }],
+          })
+        : json({ id: 'GHSA-p1' }),
+    );
+
+    await expect(
+      client.findVulnerabilities([dep('a', '1.0.0')]),
+    ).rejects.toThrow('incomplets');
   });
 });
